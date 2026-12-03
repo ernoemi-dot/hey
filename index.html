@@ -21,7 +21,7 @@
       <a href="#angebot">Angebot</a>
       <a href="#ablauf">Ablauf</a>
       <a href="#ueber-mich">Über mich</a>
-      <a class="nav-cta" href="#kontakt">Kontakt</a>
+      <a href="#buchung" data-i18n="nav.booking">Termin buchen</a><a class="nav-cta" href="#kontakt">Kontakt</a>
     </nav>
   </header>
 
@@ -91,6 +91,26 @@
       </div>
     </section>
 
+    <section class="booking" id="buchung" aria-labelledby="booking-title">
+      <div class="section-heading">
+        <p class="eyebrow" data-i18n="booking.eyebrow">Online-Terminbuchung</p>
+        <h2 id="booking-title" data-i18n="booking.title">Ein Erstgespräch vereinbaren</h2>
+        <p data-i18n="booking.intro">Wählen Sie einen freien Termin für ein vertrauliches Online-Erstgespräch. Der Termin findet über Google Meet statt.</p>
+      </div>
+      <div id="booking-status" class="booking-status" role="status" aria-live="polite" data-i18n="booking.preview">Die Online-Buchung wird derzeit eingerichtet. Es werden noch keine Termine bestätigt. Bitte kontaktieren Sie die Praxis per E-Mail.</div>
+      <form id="booking-form" class="booking-form" hidden>
+        <div><label for="booking-date" data-i18n="booking.date">Datum auswählen</label><input id="booking-date" name="date" type="date" required></div>
+        <fieldset><legend data-i18n="booking.time">Uhrzeit auswählen</legend><div id="booking-times" class="booking-times" aria-live="polite"></div></fieldset>
+        <div><label for="booking-name" data-i18n="booking.name">Vollständiger Name</label><input id="booking-name" name="name" autocomplete="name" maxlength="120" required></div>
+        <div><label for="booking-email" data-i18n="booking.email">E-Mail-Adresse</label><input id="booking-email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+        <div><label for="booking-phone" data-i18n="booking.phone">Telefon (optional)</label><input id="booking-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
+        <label class="booking-consent"><input id="booking-consent" type="checkbox" required><span data-i18n="booking.consent">Ich habe die Datenschutzhinweise zur Terminbuchung gelesen.</span> <a href="datenschutz.html" data-i18n="footer.privacy">Datenschutz</a></label>
+        <p class="booking-note" data-i18n="booking.noHealth">Bitte geben Sie hier keine Angaben zu Symptomen oder Diagnosen ein.</p>
+        <button class="button primary" type="submit" data-i18n="booking.submit">Verbindlich buchen</button>
+        <p id="booking-feedback" role="alert" aria-live="assertive"></p>
+        <p class="booking-note" data-i18n="booking.timezone">Alle Uhrzeiten in Berlin (Europe/Berlin).</p>
+      </form>
+    </section>
     <section class="contact" id="kontakt" aria-labelledby="contact-title">
       <div>
         <p class="eyebrow">Kontakt</p>
@@ -110,6 +130,6 @@
     <p>© <span id="year"></span> Noemi [Nachname]</p>
     <div><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></div>
   </footer>
-  <script src="script.js"></script>
+  <script src="translations.js"></script><script src="i18n.js"></script><script src="booking.js"></script><script src="script.js"></script>
 </body>
 </html>

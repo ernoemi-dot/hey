@@ -41,7 +41,7 @@
     current = language;
     document.documentElement.lang = current;
     try { localStorage.setItem('practice-lang', current); } catch (error) { /* optional */ }
-    translatableNodes.forEach(({node, key}) => { node.nodeValue = t(key); });
+    translatableNodes.forEach(({node, key, prefix, suffix}) => { node.nodeValue = prefix + t(key) + suffix; });
     document.querySelectorAll('[data-i18n]').forEach(node => { node.textContent = t(node.dataset.i18n); });
     document.querySelectorAll('[data-i18n-aria]').forEach(node => { node.setAttribute('aria-label', t(node.dataset.i18nAria)); });
     document.querySelectorAll('[data-i18n-placeholder]').forEach(node => { node.setAttribute('placeholder', t(node.dataset.i18nPlaceholder)); });

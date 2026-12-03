@@ -37,3 +37,24 @@
   .site-header nav{display:none;position:absolute;right:24px;left:auto;top:76px;width:min(350px,calc(100vw - 48px));background:var(--paper);padding:18px;flex-direction:column;align-items:stretch;gap:12px;box-shadow:0 14px 30px rgba(0,0,0,.12)}
   .site-header nav.open{display:flex}
 }
+
+/* Primary appointment action in the top navigation, including the responsive menu. */
+.site-header nav .nav-booking-button{
+  display:inline-flex;align-items:center;justify-content:center;
+  text-align:center;white-space:nowrap;min-height:44px;
+  padding:10px 19px;border-radius:999px;
+  background:var(--petrol);color:#fff;font-weight:600;
+  box-shadow:0 2px 6px rgba(8,47,52,.12);
+  transition:background-color .15s ease, box-shadow .15s ease;
+}
+.site-header nav .nav-booking-button:hover,
+.site-header nav .nav-booking-button:focus-visible{
+  background:var(--deep);color:#fff;opacity:1;
+  box-shadow:0 4px 12px rgba(8,47,52,.18);
+}
+.site-header nav .nav-booking-button:focus-visible{
+  outline:3px solid var(--copper);outline-offset:3px;
+}
+@media(max-width:1080px){
+  .site-header nav .nav-booking-button{display:flex;width:100%;margin-top:5px}
+}

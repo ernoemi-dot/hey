@@ -32,7 +32,7 @@ module.exports = async function handler(req,res) {
     const eventId=slotEventId(start);
     const event={
       id:eventId,
-      summary:'Private psychotherapy consultation',
+      summary:'Private appointment',
       description:'Appointment arranged via the practice website. No medical information is stored in this event.',
       start:{dateTime:slot.start,timeZone:'Europe/Berlin'},
       end:{dateTime:slot.end,timeZone:'Europe/Berlin'},

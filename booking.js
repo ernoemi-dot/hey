@@ -1,78 +1,40 @@
 (function(){
-  'use strict';
-  const form=document.querySelector('#booking-form');
-  if(!form) return;
-  const date=document.querySelector('#booking-date');
-  const slots=document.querySelector('#booking-slots');
-  const status=document.querySelector('#booking-status');
-  const submit=form.querySelector('button[type="submit"]');
-  let chosen=null;
-  let active=false;
-  const t=key=>window.practiceI18n?.t(key)||key;
-  const announce=(key,error=false)=>{status.textContent=t(key);status.classList.toggle('is-error',error)};
-  function toggle(enabled){
-    active=enabled;
-    form.querySelectorAll('input,button').forEach(el=>{el.disabled=!enabled});
-  }
-  function slotLabel(iso){
-    return new Intl.DateTimeFormat(window.practiceI18n?.language||'de',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit'}).format(new Date(iso));
-  }
-  async function load(dateValue){
-    chosen=null; slots.replaceChildren();
-    if(!dateValue||!active) return;
-    const p=document.createElement('p');p.textContent=t('booking.loading');slots.appendChild(p);
-    try {
-      const response=await fetch('/api/availability?date='+encodeURIComponent(dateValue),{headers:{'Accept':'application/json'},cache:'no-store'});
-      const data=await response.json();
-      if(!response.ok) throw Error('availability');
-      slots.replaceChildren();
-      if(!Array.isArray(data.slots)||!data.slots.length){const empty=document.createElement('p');empty.textContent=t('booking.empty');slots.appendChild(empty);return}
-      for(const iso of data.slots){
-        const btn=document.createElement('button');btn.type='button';btn.className='slot-button';btn.textContent=slotLabel(iso);
-        btn.setAttribute('aria-pressed','false');
-        btn.addEventListener('click',()=>{
-          slots.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
-          btn.setAttribute('aria-pressed','true');chosen=iso;
-        });
-        slots.appendChild(btn);
-      }
-    }catch(error){slots.replaceChildren();announce('booking.errorNetwork',true)}
-  }
-  function initDate(){
-    const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-    const limit=new Date(Date.now()+30*86400000);
-    date.min=today;
-    date.max=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'}).format(limit);
-  }
-  date.addEventListener('change',()=>load(date.value));
-  form.addEventListener('submit',async e=>{
-    e.preventDefault();
-    if(!active)return announce('booking.unavailable',true);
-    if(!chosen)return announce('booking.errorSlot',true);
-    const data=new FormData(form);
-    const name=String(data.get('name')||'').trim();
-    const email=String(data.get('email')||'').trim();
-    if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return announce('booking.errorRequired',true);
-    if(!data.get('consent'))return announce('booking.errorConsent',true);
-    submit.disabled=true;
-    try{
-      const response=await fetch('/api/book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({start:chosen,name,email,phone:String(data.get('phone')||'').trim(),locale:window.practiceI18n?.language||'de'})});
-      const result=await response.json();
-      if(!response.ok){announce(response.status===409?'booking.errorTaken':response.status===503?'booking.unavailable':'booking.errorNetwork',true);await load(date.value);return}
-      if(result.status!=='confirmed')throw Error('unexpected');
-      announce('booking.success');form.reset();chosen=null;await load(date.value);
-    }catch(err){announce('booking.errorNetwork',true)}
-    finally{submit.disabled=false}
-  });
-  document.addEventListener('practice:language',()=>{if(!active)announce('booking.preview');if(date.value&&active)load(date.value)});
-  async function start(){
-    initDate();toggle(false);announce('booking.preview');
-    try{
-      const response=await fetch('/api/availability',{headers:{Accept:'application/json'},cache:'no-store'});
-      if(!response.ok)return;
-      const data=await response.json();
-      if(data.enabled===true){toggle(true);announce('booking.timezone')}
-    }catch(error){/* no credentials: booking stays disabled */}
-  }
-  start();
+'use strict';
+const form=document.querySelector('#booking-form'),status=document.querySelector('#booking-status');
+if(!form||!status)return;
+const date=document.querySelector('#booking-date'),times=document.querySelector('#booking-times'),feedback=document.querySelector('#booking-feedback'),submit=form.querySelector('button[type="submit"]');
+const t=k=>window.practiceI18n?.t(k)||k;
+let enabled=false, slots=[], requestId=0;
+function msg(key){feedback.dataset.key=key;feedback.textContent=t(key);}
+function today(){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v=k=>p.find(x=>x.type===k).value;return v('year')+'-'+v('month')+'-'+v('day');}
+function displaySlots(){
+ times.replaceChildren();
+ if(!slots.length){times.textContent=t('booking.empty');return;}
+ slots.forEach(slot=>{const label=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name='start';input.value=slot.start;input.required=true;label.append(input,document.createTextNode(' '+slot.label));times.appendChild(label);});
+}
+async function load(){
+ const id=++requestId;
+ slots=[];times.textContent=t('booking.loading');
+ try{const response=await fetch('/api/availability?date='+encodeURIComponent(date.value),{cache:'no-store'});const data=await response.json();if(id!==requestId)return;if(!response.ok||!data.enabled){enabled=false;form.hidden=true;status.hidden=false;status.textContent=t('booking.unavailable');return;}slots=data.slots||[];displaySlots();}
+ catch(e){if(id===requestId)msg('booking.errorNetwork');}
+}
+async function start(){
+ date.min=today();
+ status.textContent=t('booking.preview');form.hidden=true;
+ try{const response=await fetch('/api/availability',{cache:'no-store'});const data=await response.json();enabled=response.ok&&data.enabled===true;if(!enabled)return;form.hidden=false;status.hidden=true;date.value=today();await load();}
+ catch(e){status.textContent=t('booking.unavailable');}
+}
+date.addEventListener('change',()=>{feedback.textContent='';feedback.dataset.key='';load();});
+form.addEventListener('submit',async e=>{
+ e.preventDefault();if(!enabled)return msg('booking.unavailable');
+ const selected=form.querySelector('input[name="start"]:checked');if(!selected)return msg('booking.errorSlot');
+ const name=document.querySelector('#booking-name').value.trim(),email=document.querySelector('#booking-email').value.trim(),phone=document.querySelector('#booking-phone').value.trim();
+ if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return msg('booking.errorRequired');
+ if(!document.querySelector('#booking-consent').checked)return msg('booking.errorConsent');
+ submit.disabled=true;
+ try{const response=await fetch('/api/book',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,email,phone,start:selected.value,consent:true})});const result=await response.json();if(response.status===409){msg('booking.errorTaken');await load();return;}if(!response.ok||!result.confirmed){msg('booking.errorNetwork');return;}msg(result.meetingLinkPending?'booking.successPending':'booking.success');form.reset();date.value=today();await load();}
+ catch(e){msg('booking.errorNetwork');}finally{submit.disabled=false;}
+});
+document.addEventListener('practice:language',()=>{if(!enabled)status.textContent=t('booking.preview');if(enabled){const selected=form.querySelector('input[name="start"]:checked')?.value;displaySlots();const prev=Array.from(form.querySelectorAll('input[name="start"]')).find(el=>el.value===selected);if(prev)prev.checked=true;}if(feedback.dataset.key)feedback.textContent=t(feedback.dataset.key);});
+start();
 })();

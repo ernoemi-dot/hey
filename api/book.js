@@ -16,9 +16,8 @@ module.exports = async function handler(req,res) {
   if(input.website) return privateResponse(res,400,{error:'invalid_request'}); // honeypot
   const name=typeof input.name==='string'?input.name.trim():'';
   const email=typeof input.email==='string'?input.email.trim():'';
-  const phone=typeof input.phone==='string'?input.phone.trim():'';
   const start=typeof input.start==='string'?input.start:'';
-  if(!name || name.length>120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length>254 || phone.length>40 ||
+  if(!name || name.length>120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length>254 ||
      !input.consent || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(start))
     return privateResponse(res,400,{error:'invalid_details'});
   // Restrict to published slots and recheck availability immediately before insertion.

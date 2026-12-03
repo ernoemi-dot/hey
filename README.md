@@ -1,49 +1,55 @@
-# Noemi psychotherapy practice website
+# Noemi's psychotherapy practice website
 
-Static HTML/CSS/JavaScript website deployed on Vercel. No frontend framework or build process is needed. The site currently includes German, English and Hungarian translations, and a disabled-by-default appointment booking integration.
+Static HTML/CSS/JavaScript deployed on Vercel. No frontend framework or build step is required.
 
 ## Languages
 
-`translations.js` contains the dictionaries; `i18n.js` handles switching, browser language detection, persistent selection using localStorage, and language propagation to linked pages. German is the source language. Add new visible copy with `data-i18n="translation.key"`, and add keys to all three dictionaries. Use `data-i18n-aria` for accessibility labels. The legal pages must be reviewed by qualified German counsel before publication. Test the home page and both legal pages with `?lang=de`, `?lang=en`, and `?lang=hu`.
+The homepage, legal pages, navigation, booking form and application messages support German, English and Hungarian. `translations.js` contains the copy; `i18n.js` provides the persistent language switcher and `?lang=de|en|hu` support. German is the source language. When modifying page content, update the corresponding dictionary entries and use `data-i18n` for newly added text.
 
-## Booking integration (not yet enabled)
+## Booking and Google Meet
 
-The website includes `booking.js`, `api/availability.js`, `api/book.js`, and `lib/booking.js`. Calendar credentials stay on the server. Nothing is booked while `BOOKING_ENABLED` is absent or not `true`. Visitors see a translated not-yet-available message instead.
+The website contains a responsive appointment picker. **Live booking is disabled by default** and the visitor sees a clear setup notice until all configuration below is supplied.
 
-For Vercel production environment variables, configure:
+Vercel Serverless Functions:
+- `GET /api/availability?date=YYYY-MM-DD` returns available start/end times for that Berlin-local date
+- `POST /api/book` accepts JSON `{name,email,phone,start,consent:true}`, rechecks availability, creates a private Google Calendar event, requests a Google Meet conference and emails the attendee via Google Calendar invitations
+- A deterministic calendar event ID makes competing requests for the exact same start time conflict instead of creating duplicates. Calendar free/busy is checked before insert, but additional edge-level abuse/rate-limit protections should be configured before opening publicly.
 
-| Variable | Meaning |
+Add the following **server-side environment variables in the Vercel project settings**, not in this repository:
+
+| Variable | Description |
 | --- | --- |
-| `BOOKING_ENABLED` | `true` only after all testing and privacy review |
-| `GOOGLE_CLIENT_ID` | OAuth 2.0 client ID of Noemi's Google project |
-| `GOOGLE_CLIENT_SECRET` | Corresponding OAuth client secret |
-| `GOOGLE_REFRESH_TOKEN` | Offline refresh token for the account that owns/writes the calendar; obtain with appropriate Google Calendar scopes |
-| `GOOGLE_CALENDAR_ID` | Dedicated booking calendar ID; account must have write access and Meet creation rights |
-| `BOOKING_SCHEDULE_JSON` | JSON mapping 0=Sunday through 6=Saturday to blocks of local Berlin time |
-| `BOOKING_DURATION_MINUTES` | Integer between 15 and 180; e.g. `50` |
-| `BOOKING_MIN_NOTICE_HOURS` | Nonnegative integer; e.g. `24` |
-| `BOOKING_MAX_DAYS_AHEAD` | Integer from 1 to 365; e.g. `30` |
+| `BOOKING_ENABLED` | Must equal `true` to enable booking |
+| `GOOGLE_CLIENT_ID` | OAuth 2.0 web application's client ID |
+| `GOOGLE_CLIENT_SECRET` | OAuth client secret |
+| `GOOGLE_REFRESH_TOKEN` | Refresh token issued by the calendar owner's consent |
+| `GOOGLE_CALENDAR_ID` | Calendar to check for conflicts and insert appointments |
+| `BOOKING_DURATION_MINUTES` | Whole number, 15–180 (Noemi must confirm) |
+| `BOOKING_MIN_NOTICE_HOURS` | Whole number ≥0 (Noemi must confirm) |
+| `BOOKING_MAX_DAYS_AHEAD` | Whole number 1–365 (Noemi must confirm) |
+| `BOOKING_SCHEDULE_JSON` | JSON mapping weekday numbers (0=Sunday ... 6=Saturday) to arrays of time ranges in `Europe/Berlin`; Noemi must confirm actual availability |
 
-Example **illustrative only; do not activate without Noemi's approval**:
+Example **format only**, not a suggested clinical schedule:
+
 ```json
-{"2":[{"start":"10:00","end":"13:00"}],"3":[{"start":"10:00","end":"13:00"}],"4":[{"start":"10:00","end":"13:00"}]}
+{"2":[{"start":"09:00","end":"12:00"}],"4":[{"start":"13:00","end":"17:00"}]}
 ```
-The server generates consecutive sessions of the configured length inside each time block, checks Google Calendar FreeBusy, rechecks immediately before inserting the event, and creates a unique Google Meet conference request and attendee invitation using `sendUpdates=all`. All times are displayed in `Europe/Berlin`; appointment availability is checked in that timezone. A deterministic event ID reduces duplicate booking collisions. It is not a substitute for rigorous concurrency and load testing.
 
-**Google setup:** create/choose a Google Cloud project, enable the Google Calendar API, configure its OAuth consent screen and OAuth client, authorize the booking account with the appropriate Calendar permissions and offline access, and store the refresh token in Vercel server-side environment variables (never in GitHub or browser JS). Calendar-created Meet conferences may initially show a pending status; verify invitation emails and Meet links end to end using test accounts. The OAuth flow/token setup is not handled through the public website.
+Create a Google Cloud project, enable the Google Calendar API, configure an OAuth consent screen and obtain the calendar owner's explicit authorization with the correct Calendar event/freebusy scope. For reliable Google Meet generation, use the authorized Google Workspace/Calendar account that supports Meet conferencing. Do not put credentials in the client-side JavaScript, GitHub, or this README. End-to-end testing against the intended Google account is required before enabling live appointments.
 
-**Privacy:** only name, email and optional phone are requested; no symptom or diagnosis fields. Calendar event metadata uses a generic private appointment title and includes the attendee's name and email. Google Calendar and Meet are external processors/services; verify contractual/privacy requirements, third-country processing and retention, and document them in the privacy policy before enabling booking. Apply edge/server abuse controls, monitoring, retention policy, and a tested cancellation/rescheduling procedure. Prefer a separate practice calendar and identity.
+Google Calendar availability uses the selected calendar. If Noemi has other calendars containing appointments, configure a dedicated calendar or synchronize busy periods before enabling public bookings. Time slots use Berlin local time and account for seasonal clock changes.
 
 ## Launch checklist
 
-- Confirm Noemi's exact professional title, approbation status, professional registration, credentials and legally permitted marketing statements before launch; the draft currently includes a claim to be an approbated psychological psychotherapist.
-- Replace `[Nachname]`, practice postal address, `praxis@ihre-domain.de`, phone placeholders, biography, licence and chamber data.
-- Have the Impressum, privacy policy and booking consent language reviewed and finalized for Vercel, Google Calendar/Meet, and any fonts/cookies.
-- Consider serving fonts locally instead of fetching Google Fonts from a third party.
-- Confirm whether bookings are online only or also in-person, initial consultations vs ongoing sessions, prices, cancellation rules, days/hours, lead time and booking horizon.
-- Add a professional portrait and verify responsive layout, form states, screen-reader support, email invitations, Google Meet links, time-zone changes and concurrency before enabling `BOOKING_ENABLED`.
-- Merge the feature branch only after review. Deployment through Vercel depends on the repository's deployment settings.
+1. Confirm Noemi's legal professional title and licence status. Replace all placeholder names, contact details, postal address and phone number before publication; do not claim Approbation before it is granted.
+2. Complete and legally review Impressum and Datenschutzerklärung, including hosting, Google Calendar/Meet processing, any third-country transfers and data processing agreements. Confirm that the chosen Meet setup is appropriate for confidential therapeutic sessions.
+3. Replace placeholder image and sample contact address.
+4. Review the German, English and Hungarian content with a human, particularly legal and clinical terminology.
+5. Consider self-hosting Google Fonts and updating the privacy notice accordingly.
+6. Configure a consented Google OAuth connection and validated booking rules, plus rate limiting/anti-spam protections.
+7. Perform tests: switch language on every page, navigate between pages, check mobile layout, booking form validation, daylight-saving times, overlapping appointments, simultaneous submissions, Google Meet link generation, and attendee emails.
+8. Keep `BOOKING_ENABLED` unset or `false` until these checks pass.
 
-## Vercel
+## Deployment
 
-Import the repository; Framework Preset: Other. No build command required. The `api/` directory contains Vercel Node.js functions (CommonJS); runtime must support global `fetch` (Node.js 18+). Do not expose server-only environment variables through public Vercel prefixes.
+Import this repository into Vercel and select Framework Preset **Other**. The static pages require no build command; the `api/` directory is served as Vercel serverless functions. Review the feature branch/pull request before merging into `main`.

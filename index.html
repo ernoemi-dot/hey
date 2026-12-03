@@ -12,12 +12,12 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="#top" aria-label="Zur Startseite">
+    <a class="brand" href="#top" data-i18n-aria="brand.home" aria-label="Zur Startseite">
       <span class="brand-mark" aria-hidden="true">N</span>
       <span>Noemi <small>Psychotherapie</small></span>
     </a>
     <button class="menu-button" aria-expanded="false" aria-controls="navigation">Menü</button>
-    <nav id="navigation" aria-label="Hauptnavigation">
+    <nav id="navigation" data-i18n-aria="nav.aria" aria-label="Hauptnavigation">
       <a href="#angebot">Angebot</a>
       <a href="#ablauf">Ablauf</a>
       <a href="#ueber-mich">Über mich</a>
@@ -81,11 +81,11 @@
     </section>
 
     <section class="about" id="ueber-mich" aria-labelledby="about-title">
-      <div class="portrait-placeholder" aria-label="Platzhalter für ein Praxis- oder Portraitfoto"><span>Ihr Foto</span></div>
+      <div class="portrait-placeholder" data-i18n-aria="about.photoAria" aria-label="Platzhalter für ein Praxis- oder Portraitfoto"><span data-i18n="about.photo">Ihr Foto</span></div>
       <div>
         <p class="eyebrow">Über mich</p>
         <h2 id="about-title">Noemi <span>[Nachname]</span></h2>
-        <p class="qualification">Psychologische Psychotherapeutin<br>Fachkunde Tiefenpsychologisch fundierte Psychotherapie</p>
+        <p class="qualification"><span data-i18n="about.qualification">Psychologische Psychotherapeutin</span><br><span data-i18n="about.specialism">Fachkunde Tiefenpsychologisch fundierte Psychotherapie</span></p>
         <p>Mir ist eine therapeutische Beziehung wichtig, in der Sie sich ernst genommen, sicher und zugleich frei fühlen können. Ich arbeite aufmerksam, transparent und mit Respekt für Ihre persönliche Geschichte.</p>
         <p class="placeholder-note">Bitte ergänzen: beruflicher Werdegang, Approbation, Schwerpunkte und Mitgliedschaften.</p>
       </div>
@@ -120,7 +120,7 @@
     <form id="booking-form">
       <div class="booking-fields">
         <label><span data-i18n="booking.date">Datum auswählen</span><input id="booking-date" name="date" type="date" required disabled></label>
-        <fieldset><legend data-i18n="booking.time">Uhrzeit auswählen</legend><div id="booking-slots" class="booking-slots" role="group" aria-label="Available appointment times"><p data-i18n="booking.empty">Für diesen Tag sind keine freien Termine veröffentlicht.</p></div></fieldset>
+        <fieldset><legend data-i18n="booking.time">Uhrzeit auswählen</legend><div id="booking-slots" class="booking-slots" role="group" data-i18n-aria="booking.time" aria-label="Available appointment times"><p data-i18n="booking.empty">Für diesen Tag sind keine freien Termine veröffentlicht.</p></div></fieldset>
         <label><span data-i18n="booking.name">Vollständiger Name</span><input name="name" autocomplete="name" maxlength="120" required disabled></label>
         <label><span data-i18n="booking.email">E-Mail-Adresse</span><input name="email" type="email" autocomplete="email" maxlength="254" required disabled></label>
         <label><span data-i18n="booking.phone">Telefon (optional)</span><input name="phone" type="tel" autocomplete="tel" maxlength="40" disabled></label>

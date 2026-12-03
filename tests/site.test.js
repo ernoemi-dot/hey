@@ -67,6 +67,6 @@ test('regular therapy duration is fixed at 50 minutes and both calendars are req
 
 test('booking call to action is in the site navigation and points to booking',()=>{
  const html=fs.readFileSync('index.html','utf8');
- assert.match(html,/<nav[^>]*id="navigation"[\\s\\S]*?<a class="nav-booking-button" href="#buchung" data-i18n="nav.booking">/);
+ assert.match(html,/<nav[^>]*id="navigation"[\s\S]*?<a class="nav-booking-button" href="#buchung" data-i18n="nav.booking">/);
  assert.match(html,/<section class="booking" id="buchung"/);
 });

@@ -8,12 +8,12 @@ The homepage, legal pages, navigation, booking form and application messages sup
 
 ## Booking and Google Meet
 
-The website contains a responsive appointment picker for regular 50-minute therapy sessions only (no initial consultations). **Live booking is disabled by default** and the visitor sees a clear setup notice until all configuration below is supplied.
+The website contains a responsive appointment picker for regular 50-minute therapy sessions only (no initial consultations); the public booking form is open to any visitor, without existing-patient authentication. **Live booking is disabled by default** and the visitor sees a clear setup notice until all configuration below is supplied.
 
 Vercel Serverless Functions:
 - `GET /api/availability?date=YYYY-MM-DD` returns available start/end times for that Berlin-local date
-- `POST /api/book` accepts JSON `{name,email,phone,start,consent:true}`, rechecks availability, creates a private Google Calendar event, requests a Google Meet conference and emails the attendee via Google Calendar invitations
-- A deterministic calendar event ID makes competing requests for the exact same start time conflict instead of creating duplicates. Calendar free/busy is checked before insert, but additional edge-level abuse/rate-limit protections should be configured before opening publicly.
+- `POST /api/book` accepts JSON `{name,email,start,consent:true}`, rechecks availability, creates a private Google Calendar event, requests a Google Meet conference and emails the attendee via Google Calendar invitations
+- The prominent Book a Session button in the header navigates to the booking section on desktop and in the mobile menu. Open access does not imply a therapeutic relationship is automatically established; confirm acceptance, screening and service terms with Noemi before launch. A deterministic calendar event ID makes competing requests for the exact same start time conflict instead of creating duplicates. Calendar free/busy is checked before insert, but additional edge-level abuse/rate-limit protections should be configured before opening publicly.
 
 Add the following **server-side environment variables in the Vercel project settings**, not in this repository:
 
@@ -23,7 +23,8 @@ Add the following **server-side environment variables in the Vercel project sett
 | `GOOGLE_CLIENT_ID` | OAuth 2.0 web application's client ID |
 | `GOOGLE_CLIENT_SECRET` | OAuth client secret |
 | `GOOGLE_REFRESH_TOKEN` | Refresh token issued by the calendar owner's consent |
-| `GOOGLE_CALENDAR_ID` | Dedicated practice calendar where new appointments are created |\n| `GOOGLE_PERSONAL_CALENDAR_ID` | Personal calendar to check for conflicts (free/busy only) |
+| `GOOGLE_CALENDAR_ID` | Dedicated practice calendar where new appointments are created |
+| `GOOGLE_PERSONAL_CALENDAR_ID` | Personal calendar to check for conflicts (free/busy only) |
 | `BOOKING_DURATION_MINUTES` | Must be `50` (confirmed) |
 | `BOOKING_MIN_NOTICE_HOURS` | Whole number ≥0 (Noemi must confirm) |
 | `BOOKING_MAX_DAYS_AHEAD` | Whole number 1–365 (Noemi must confirm) |

@@ -31,3 +31,9 @@
 .booking button:disabled,.booking input:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:850px){.site-header{gap:10px}nav{gap:14px}.language-switcher{margin-left:5px}}
 @media(max-width:680px){.language-switcher{margin-left:auto;margin-right:8px}.booking-fields{grid-template-columns:1fr}.booking{padding-top:75px;padding-bottom:75px}.booking-panel{padding:20px}}
+
+@media (min-width:681px) and (max-width:1080px){
+  .site-header .menu-button{display:block}
+  .site-header nav{display:none;position:absolute;right:24px;left:auto;top:76px;width:min(350px,calc(100vw - 48px));background:var(--paper);padding:18px;flex-direction:column;align-items:stretch;gap:12px;box-shadow:0 14px 30px rgba(0,0,0,.12)}
+  .site-header nav.open{display:flex}
+}

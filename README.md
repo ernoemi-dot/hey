@@ -8,7 +8,7 @@ The homepage, legal pages, navigation, booking form and application messages sup
 
 ## Booking and Google Meet
 
-The website contains a responsive appointment picker. **Live booking is disabled by default** and the visitor sees a clear setup notice until all configuration below is supplied.
+The website contains a responsive appointment picker for regular 50-minute therapy sessions only (no initial consultations). **Live booking is disabled by default** and the visitor sees a clear setup notice until all configuration below is supplied.
 
 Vercel Serverless Functions:
 - `GET /api/availability?date=YYYY-MM-DD` returns available start/end times for that Berlin-local date
@@ -23,8 +23,8 @@ Add the following **server-side environment variables in the Vercel project sett
 | `GOOGLE_CLIENT_ID` | OAuth 2.0 web application's client ID |
 | `GOOGLE_CLIENT_SECRET` | OAuth client secret |
 | `GOOGLE_REFRESH_TOKEN` | Refresh token issued by the calendar owner's consent |
-| `GOOGLE_CALENDAR_ID` | Calendar to check for conflicts and insert appointments |
-| `BOOKING_DURATION_MINUTES` | Whole number, 15–180 (Noemi must confirm) |
+| `GOOGLE_CALENDAR_ID` | Dedicated practice calendar where new appointments are created |\n| `GOOGLE_PERSONAL_CALENDAR_ID` | Personal calendar to check for conflicts (free/busy only) |
+| `BOOKING_DURATION_MINUTES` | Must be `50` (confirmed) |
 | `BOOKING_MIN_NOTICE_HOURS` | Whole number ≥0 (Noemi must confirm) |
 | `BOOKING_MAX_DAYS_AHEAD` | Whole number 1–365 (Noemi must confirm) |
 | `BOOKING_SCHEDULE_JSON` | JSON mapping weekday numbers (0=Sunday ... 6=Saturday) to arrays of time ranges in `Europe/Berlin`; Noemi must confirm actual availability |
@@ -37,7 +37,7 @@ Example **format only**, not a suggested clinical schedule:
 
 Create a Google Cloud project, enable the Google Calendar API, configure an OAuth consent screen and obtain the calendar owner's explicit authorization with the correct Calendar event/freebusy scope. For reliable Google Meet generation, use the authorized Google Workspace/Calendar account that supports Meet conferencing. Do not put credentials in the client-side JavaScript, GitHub, or this README. End-to-end testing against the intended Google account is required before enabling live appointments.
 
-Google Calendar availability uses the selected calendar. If Noemi has other calendars containing appointments, configure a dedicated calendar or synchronize busy periods before enabling public bookings. Time slots use Berlin local time and account for seasonal clock changes.
+Google Calendar availability checks both the dedicated practice calendar and Noemi's personal calendar. Personal calendar entries are used only as busy blocks; their titles and descriptions are never shown to visitors. A failed free/busy check for either calendar disables availability rather than exposing potentially occupied times. Appointments are created only in the practice calendar. Time slots use Berlin local time and account for seasonal clock changes.
 
 ## Launch checklist
 

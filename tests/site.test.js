@@ -42,3 +42,25 @@ test('schedule respects Berlin wall-clock time and configured rules',()=>{
  assert.equal(slots[0].label,'10:00');
  assert.equal(new Date(slots[0].start).toISOString(),'2027-06-08T08:00:00.000Z');
 });
+
+test('regular therapy duration is fixed at 50 minutes and both calendars are required',()=>{
+ const original={...process.env};
+ try {
+  Object.assign(process.env,{
+   BOOKING_ENABLED:'true',GOOGLE_CLIENT_ID:'test',GOOGLE_CLIENT_SECRET:'test',
+   GOOGLE_REFRESH_TOKEN:'test',GOOGLE_CALENDAR_ID:'practice@example.com',
+   BOOKING_SCHEDULE_JSON:'{"2":[{"start":"10:00","end":"11:40"}]}',
+   BOOKING_DURATION_MINUTES:'50',BOOKING_MIN_NOTICE_HOURS:'24',BOOKING_MAX_DAYS_AHEAD:'30'
+  });
+  delete process.env.GOOGLE_PERSONAL_CALENDAR_ID;
+  assert.equal(envConfig(),null);
+  process.env.GOOGLE_PERSONAL_CALENDAR_ID='personal@example.com';
+  assert.equal(envConfig().duration,50);
+  assert.equal(envConfig().personalCalendarId,'personal@example.com');
+  process.env.BOOKING_DURATION_MINUTES='60';
+  assert.equal(envConfig(),null);
+ } finally {
+  for(const key of Object.keys(process.env))if(!(key in original))delete process.env[key];
+  Object.assign(process.env,original);
+ }
+});

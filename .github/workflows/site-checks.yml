@@ -1,0 +1,24 @@
+name: Site checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: JavaScript syntax
+        run: |
+          node --check translations.js
+          node --check i18n.js
+          node --check booking.js
+          node --check script.js
+          node --check api/availability.js
+          node --check api/book.js
+          node --check lib/booking.js
+      - name: Automated tests
+        run: node --test tests/*.test.js

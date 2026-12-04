@@ -12,16 +12,17 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="#top" aria-label="Zur Startseite">
+    <a class="brand" href="#top" data-i18n-aria="brand.home" aria-label="Zur Startseite">
       <span class="brand-mark" aria-hidden="true">N</span>
       <span>Noemi <small>Psychotherapie</small></span>
     </a>
-    <button class="menu-button" aria-expanded="false" aria-controls="navigation">Menü</button>
-    <nav id="navigation" aria-label="Hauptnavigation">
+    <button class="menu-button" aria-expanded="false" aria-controls="navigation" data-i18n="nav.menu">Menü</button>
+    <nav id="navigation" data-i18n-aria="nav.aria" aria-label="Hauptnavigation">
       <a href="#angebot">Angebot</a>
       <a href="#ablauf">Ablauf</a>
       <a href="#ueber-mich">Über mich</a>
       <a class="nav-cta" href="#kontakt">Kontakt</a>
+      <a class="nav-booking-button" href="#buchung" data-i18n="nav.booking">Termin buchen</a>
     </nav>
   </header>
 
@@ -81,16 +82,36 @@
     </section>
 
     <section class="about" id="ueber-mich" aria-labelledby="about-title">
-      <div class="portrait-placeholder" aria-label="Platzhalter für ein Praxis- oder Portraitfoto"><span>Ihr Foto</span></div>
+      <div class="portrait-placeholder" data-i18n-aria="about.photoAria" aria-label="Platzhalter für ein Praxis- oder Portraitfoto"><span data-i18n="about.photo">Ihr Foto</span></div>
       <div>
         <p class="eyebrow">Über mich</p>
         <h2 id="about-title">Noemi <span>[Nachname]</span></h2>
-        <p class="qualification">Psychologische Psychotherapeutin<br>Fachkunde Tiefenpsychologisch fundierte Psychotherapie</p>
+        <p class="qualification"><span data-i18n="about.qualification">Psychologische Psychotherapeutin</span><br><span data-i18n="about.specialism">Fachkunde Tiefenpsychologisch fundierte Psychotherapie</span></p>
         <p>Mir ist eine therapeutische Beziehung wichtig, in der Sie sich ernst genommen, sicher und zugleich frei fühlen können. Ich arbeite aufmerksam, transparent und mit Respekt für Ihre persönliche Geschichte.</p>
         <p class="placeholder-note">Bitte ergänzen: beruflicher Werdegang, Approbation, Schwerpunkte und Mitgliedschaften.</p>
       </div>
     </section>
 
+    <section class="booking" id="buchung" aria-labelledby="booking-title">
+      <div class="section-heading">
+        <p class="eyebrow" data-i18n="booking.eyebrow">Online-Terminbuchung</p>
+        <h2 id="booking-title" data-i18n="booking.title">Reguläre Therapiesitzung buchen (50 Minuten)</h2>
+        <p data-i18n="booking.intro">Wählen Sie einen freien Termin für eine reguläre 50-minütige Online-Therapiesitzung über Google Meet. Die Terminbuchung ersetzt kein Erstgespräch.</p>
+      </div>
+      <div id="booking-status" class="booking-status" role="status" aria-live="polite" data-i18n="booking.preview">Die Online-Buchung wird derzeit eingerichtet. Es werden noch keine Termine bestätigt. Bitte kontaktieren Sie die Praxis per E-Mail.</div>
+      <form id="booking-form" class="booking-form" hidden>
+        <div><label for="booking-date" data-i18n="booking.date">Datum auswählen</label><input id="booking-date" name="date" type="date" required></div>
+        <fieldset><legend data-i18n="booking.time">Uhrzeit auswählen</legend><div id="booking-times" class="booking-times" aria-live="polite"></div></fieldset>
+        <div><label for="booking-name" data-i18n="booking.name">Vollständiger Name</label><input id="booking-name" name="name" autocomplete="name" maxlength="120" required></div>
+        <div><label for="booking-email" data-i18n="booking.email">E-Mail-Adresse</label><input id="booking-email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+        <div><label for="booking-phone" data-i18n="booking.phone">Telefon (optional)</label><input id="booking-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
+        <label class="booking-consent"><input id="booking-consent" type="checkbox" required><span data-i18n="booking.consent">Ich habe die Datenschutzhinweise zur Terminbuchung gelesen.</span> <a href="datenschutz.html" data-i18n="footer.privacy">Datenschutz</a></label>
+        <p class="booking-note" data-i18n="booking.noHealth">Bitte geben Sie hier keine Angaben zu Symptomen oder Diagnosen ein.</p>
+        <button class="button primary" type="submit" data-i18n="booking.submit">Verbindlich buchen</button>
+        <p id="booking-feedback" role="alert" aria-live="assertive"></p>
+        <p class="booking-note" data-i18n="booking.timezone">Alle Uhrzeiten in Berlin (Europe/Berlin).</p>
+      </form>
+    </section>
     <section class="contact" id="kontakt" aria-labelledby="contact-title">
       <div>
         <p class="eyebrow">Kontakt</p>
@@ -110,6 +131,6 @@
     <p>© <span id="year"></span> Noemi [Nachname]</p>
     <div><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></div>
   </footer>
-  <script src="script.js"></script>
+  <script src="translations.js"></script><script src="i18n.js"></script><script src="booking.js"></script><script src="script.js"></script>
 </body>
 </html>

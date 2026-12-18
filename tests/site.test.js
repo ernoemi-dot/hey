@@ -3,7 +3,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const {envConfig,slotsForDate,dateValid,slotEventId}=require('../lib/booking');
+const {envConfig,slotsForDate,dateValid,slotEventId,bookableDates,berlinDate}=require('../lib/booking');
 
 test('three translation dictionaries contain the same keys',()=>{
  const context={window:{}};
@@ -69,4 +69,24 @@ test('booking call to action is in the site navigation and points to booking',()
  const html=fs.readFileSync('index.html','utf8');
  assert.match(html,/<nav[^>]*id="navigation"[\s\S]*?<a class="nav-booking-button" href="#buchung" data-i18n="nav.booking">/);
  assert.match(html,/<section class="booking" id="buchung"/);
+});
+
+test('slots start on the hour by default and respect a custom interval',()=>{
+ const date=berlinDate(new Date(Date.now()+7*86400000));
+ const weekday=String(new Date(date+'T12:00:00Z').getUTCDay());
+ const base={schedule:{[weekday]:[{start:'09:00',end:'13:00'}]},duration:50,noticeHours:0,daysAhead:30};
+ assert.deepEqual(slotsForDate(date,base).map(s=>s.label),['09:00','10:00','11:00','12:00']);
+ assert.deepEqual(slotsForDate(date,{...base,interval:90}).map(s=>s.label),['09:00','10:30','12:00']);
+});
+test('bookable dates only include scheduled weekdays inside the window',()=>{
+ const config={schedule:{'1':[{start:'09:00',end:'12:00'}],'3':[{start:'09:00',end:'12:00'}]},duration:50,interval:60,noticeHours:0,daysAhead:28};
+ const dates=bookableDates(config);
+ assert.ok(dates.length>=7);
+ for(const d of dates) assert.ok(['1','3'].includes(String(new Date(d+'T12:00:00Z').getUTCDay())),d);
+ assert.deepEqual([...dates].sort(),dates);
+});
+test('booking form offers date choices instead of a free date picker',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/id="booking-dates"/);
+ assert.doesNotMatch(html,/type="date"/);
 });

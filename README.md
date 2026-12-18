@@ -11,6 +11,7 @@ The homepage, legal pages, navigation, booking form and application messages sup
 The website contains a responsive appointment picker for regular 50-minute therapy sessions only (no initial consultations); the public booking form is open to any visitor, without existing-patient authentication. **Live booking is disabled by default** and the visitor sees a clear setup notice until all configuration below is supplied.
 
 Vercel Serverless Functions:
+- `GET /api/availability` (no date) returns `dates`, the upcoming Berlin dates that have scheduled slots; the form only offers these dates
 - `GET /api/availability?date=YYYY-MM-DD` returns available start/end times for that Berlin-local date
 - `POST /api/book` accepts JSON `{name,email,start,consent:true}`, rechecks availability, creates a private Google Calendar event, requests a Google Meet conference and emails the attendee via Google Calendar invitations
 - The prominent Book a Session button in the header navigates to the booking section on desktop and in the mobile menu. Open access does not imply a therapeutic relationship is automatically established; confirm acceptance, screening and service terms with Noemi before launch. A deterministic calendar event ID makes competing requests for the exact same start time conflict instead of creating duplicates. Calendar free/busy is checked before insert, but additional edge-level abuse/rate-limit protections should be configured before opening publicly.
@@ -28,6 +29,7 @@ Add the following **server-side environment variables in the Vercel project sett
 | `BOOKING_DURATION_MINUTES` | Must be `50` (confirmed) |
 | `BOOKING_MIN_NOTICE_HOURS` | Whole number ≥0 (Noemi must confirm) |
 | `BOOKING_MAX_DAYS_AHEAD` | Whole number 1–365 (Noemi must confirm) |
+| `BOOKING_SLOT_INTERVAL_MINUTES` | Optional. Minutes between slot starts (session + break), 50–240. Default `60`, so sessions start on the hour |
 | `BOOKING_SCHEDULE_JSON` | JSON mapping weekday numbers (0=Sunday ... 6=Saturday) to arrays of time ranges in `Europe/Berlin`; Noemi must confirm actual availability |
 
 Example **format only**, not a suggested clinical schedule:
